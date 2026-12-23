@@ -1,111 +1,64 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
+@import "./styles/tokens.css";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@theme {
+  --font-sans: var(--gv-font-sans);
+  --font-mono: var(--gv-font-mono);
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --color-brand-primary: var(--gv-color-primary);
+  --color-brand-primary-hover: var(--gv-color-primary-hover);
+  --color-brand-primary-fg: var(--gv-color-primary-foreground);
+  --color-brand-secondary: var(--gv-color-secondary);
+  --color-brand-secondary-fg: var(--gv-color-secondary-foreground);
+  --color-brand-accent: var(--gv-color-accent);
+  --color-brand-accent-subtle: var(--gv-color-accent-subtle);
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  --color-app-bg: var(--gv-color-bg);
+  --color-surface: var(--gv-color-surface);
+  --color-surface-subtle: var(--gv-color-surface-subtle);
+  --color-surface-muted: var(--gv-color-surface-muted);
+
+  --color-ink-primary: var(--gv-color-text-primary);
+  --color-ink-secondary: var(--gv-color-text-secondary);
+  --color-ink-muted: var(--gv-color-text-muted);
+
+  --color-line: var(--gv-color-border);
+  --color-line-strong: var(--gv-color-border-strong);
+
+  --color-status-success: var(--gv-color-success);
+  --color-status-success-bg: var(--gv-color-success-bg);
+  --color-status-success-border: var(--gv-color-success-border);
+
+  --color-status-warning: var(--gv-color-warning);
+  --color-status-warning-bg: var(--gv-color-warning-bg);
+  --color-status-warning-border: var(--gv-color-warning-border);
+
+  --color-status-error: var(--gv-color-error);
+  --color-status-error-bg: var(--gv-color-error-bg);
+  --color-status-error-border: var(--gv-color-error-border);
+
+  --color-status-info: var(--gv-color-info);
+  --color-status-info-bg: var(--gv-color-info-bg);
+  --color-status-info-border: var(--gv-color-info-border);
+}
+
+@layer base {
+  html {
+    font-family: var(--gv-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--gv-color-bg);
+    color: var(--gv-color-text-primary);
+    font-family: var(--gv-font-sans);
+    line-height: 1.5;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
