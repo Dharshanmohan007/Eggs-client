@@ -24,6 +24,11 @@ export const adminUsersService = {
     return response.data?.data || null;
   },
 
+  async createUser(payload) {
+    const response = await apiClient.post("/admin/users", payload);
+    return response.data?.data?.user || null;
+  },
+
   async approveUser(id) {
     const response = await apiClient.patch(`/admin/users/${id}/approve`);
     return response.data?.data?.user || null;

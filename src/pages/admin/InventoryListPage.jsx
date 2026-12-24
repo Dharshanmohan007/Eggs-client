@@ -19,7 +19,6 @@ import { StockOperationModal } from "../../components/inventory/StockOperationMo
 import { inventoryService } from "../../services/inventoryService.js";
 import { extractFieldErrors } from "../../utils/authHelpers.js";
 import {
-  formatPaiseInputValue,
   formatPaiseToInr,
   parseRupeesInputToPaise,
 } from "../../utils/currency.js";

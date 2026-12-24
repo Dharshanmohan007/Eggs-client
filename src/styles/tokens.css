@@ -1,57 +1,60 @@
 /*
- * Green Valley Eggs — Centralized Design Tokens
- *
- * PENDING POSTER EXTRACTION:
- * Brand and functional palette values below use strictly unbranded neutral
- * monochrome fallbacks so the Phase 1 foundation builds cleanly without
- * inventing arbitrary brand colors. Replace these token values once the
- * official Green Valley Eggs requirement poster images are inspected.
+ * Green Valley Eggs — Brand & Operational Design Tokens
+ * Extracted from the official Green Valley Eggs UI templates (Portals 2–5).
  */
 :root {
   /* Typography */
   --gv-font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --gv-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Brand & Accent Tokens (PENDING POSTER EXTRACTION) */
-  --gv-color-primary: #171717;
-  --gv-color-primary-hover: #262626;
+  /* Brand Forest Green (Sidebar, Delivery Chrome, Active Nav, Approve Actions) */
+  --gv-color-primary: #226a21;
+  --gv-color-primary-hover: #1a5419;
   --gv-color-primary-foreground: #ffffff;
-  --gv-color-secondary: #525252;
+  --gv-color-primary-subtle: #eaf4e8;
+
+  /* Supporting Leaf Green */
+  --gv-color-secondary: #2b7a2b;
+  --gv-color-secondary-hover: #216121;
   --gv-color-secondary-foreground: #ffffff;
-  --gv-color-accent: #404040;
-  --gv-color-accent-subtle: #f5f5f5;
 
-  /* Surfaces & Canvas (PENDING POSTER EXTRACTION) */
-  --gv-color-bg: #f5f5f5;
+  /* Warm Harvest Orange (Primary CTAs, Portal Highlight, Key Actions) */
+  --gv-color-accent: #e8710a;
+  --gv-color-accent-hover: #cf6006;
+  --gv-color-accent-foreground: #ffffff;
+  --gv-color-accent-subtle: #fff2df;
+
+  /* Warm Organic Cream Surfaces & Crisp Cards */
+  --gv-color-bg: #faf7f0;
   --gv-color-surface: #ffffff;
-  --gv-color-surface-subtle: #fafafa;
-  --gv-color-surface-muted: #f0f0f0;
+  --gv-color-surface-subtle: #fcf9f2;
+  --gv-color-surface-muted: #f3ede0;
 
-  /* Text Hierarchy (PENDING POSTER EXTRACTION) */
-  --gv-color-text-primary: #171717;
-  --gv-color-text-secondary: #525252;
-  --gv-color-text-muted: #737373;
+  /* Dark Espresso & Olive Slate Ink Hierarchy */
+  --gv-color-text-primary: #1e241e;
+  --gv-color-text-secondary: #545e52;
+  --gv-color-text-muted: #7a8478;
 
-  /* Borders & Dividers (PENDING POSTER EXTRACTION) */
-  --gv-color-border: #e5e5e5;
-  --gv-color-border-strong: #d4d4d4;
+  /* Warm Organic Borders */
+  --gv-color-border: #e7dfce;
+  --gv-color-border-strong: #d5cbb4;
 
-  /* Semantic Status Tokens (PENDING POSTER EXTRACTION) */
-  --gv-color-success: #262626;
-  --gv-color-success-bg: #f5f5f5;
-  --gv-color-success-border: #d4d4d4;
+  /* Semantic Status Tokens */
+  --gv-color-success: #1e6b24;
+  --gv-color-success-bg: #e8f5e9;
+  --gv-color-success-border: #bbe2bf;
 
-  --gv-color-warning: #404040;
-  --gv-color-warning-bg: #f5f5f5;
-  --gv-color-warning-border: #d4d4d4;
+  --gv-color-warning: #b85400;
+  --gv-color-warning-bg: #fff3dd;
+  --gv-color-warning-border: #f6cf92;
 
-  --gv-color-error: #171717;
-  --gv-color-error-bg: #f5f5f5;
-  --gv-color-error-border: #a3a3a3;
+  --gv-color-error: #c62828;
+  --gv-color-error-bg: #feeceb;
+  --gv-color-error-border: #f6b8b4;
 
-  --gv-color-info: #404040;
-  --gv-color-info-bg: #f5f5f5;
-  --gv-color-info-border: #d4d4d4;
+  --gv-color-info: #5b21b6;
+  --gv-color-info-bg: #f1ecff;
+  --gv-color-info-border: #d8cefc;
 
   /* Structural Geometry */
   --gv-radius-sm: 0.25rem;

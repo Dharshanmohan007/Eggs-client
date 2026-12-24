@@ -171,6 +171,19 @@ export function ShopsListPage() {
       ),
     },
     {
+      key: "ownerUser",
+      header: "Portal",
+      render: (row) => {
+        if (!row.ownerUser) {
+          return <Badge tone="neutral">Unlinked</Badge>;
+        }
+        if (row.ownerUser.activationPending) {
+          return <Badge tone="warning">Pending Activation</Badge>;
+        }
+        return <Badge tone="success">Linked</Badge>;
+      },
+    },
+    {
       key: "actions",
       header: "Actions",
       align: "right",

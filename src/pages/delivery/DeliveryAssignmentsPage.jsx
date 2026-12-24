@@ -4,12 +4,14 @@ import {
   ClipboardCheck,
   Clock,
   ExternalLink,
+  History,
   IndianRupee,
   MapPin,
   Navigation,
   PackageCheck,
   Phone,
   RefreshCw,
+  RotateCcw,
 } from "lucide-react";
 import { AssignmentActionModals } from "../../components/delivery/AssignmentActionModals.jsx";
 import {
@@ -22,6 +24,7 @@ import {
   Spinner,
   TablePagination,
 } from "../../components/ui/index.js";
+import { ROUTES } from "../../constants/routes.js";
 import { deliveryService } from "../../services/deliveryService.js";
 import {
   buildGoogleMapsUrl,
@@ -39,6 +42,7 @@ const FILTER_TABS = [
   { value: "IN_TRANSIT", label: "In Transit", type: "delivery" },
   { value: "REACHED_SHOP", label: "Reached Shop", type: "delivery" },
   { value: "RECONCILED", label: "Reconciled", type: "delivery" },
+  { value: "COMPLETED", label: "Completed", type: "delivery" },
   { value: "REJECTED", label: "Rejected", type: "assignment" },
   { value: "EXPIRED", label: "Expired", type: "assignment" },
 ];
@@ -127,15 +131,23 @@ export function DeliveryAssignmentsPage() {
             Manage pending assignments and track warehouse dispatch, transit, and shop arrival.
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-10 shrink-0"
-          onClick={loadAssignments}
-        >
-          <RefreshCw className="h-4 w-4" />
-          <span className="hidden sm:inline">Refresh</span>
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link to={ROUTES.DELIVERY_HISTORY}>
+            <Button variant="outline" size="sm" className="min-h-10">
+              <History className="h-4 w-4" />
+              <span className="hidden sm:inline">Completed</span>
+            </Button>
+          </Link>
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-10"
+            onClick={loadAssignments}
+          >
+            <RefreshCw className="h-4 w-4" />
+            <span className="hidden sm:inline">Refresh</span>
+          </Button>
+        </div>
       </div>
 
       {feedback && (
@@ -411,7 +423,35 @@ export function DeliveryAssignmentsPage() {
                         </Button>
                       </Link>
                     )}
-                    {delivery.deliveryStatus === "RECONCILED" && (
+                    {delivery.deliveryStatus === "RECONCILED" &&
+                      delivery.reconciliationStatus === "APPROVED" &&
+                      delivery.returnStatus &&
+                      delivery.returnStatus !== "NOT_REQUIRED" && (
+                        <Link
+                          to={`/delivery/deliveries/${delivery.id}/return`}
+                          className="flex-1"
+                        >
+                          <Button
+                            size="lg"
+                            variant="secondary"
+                            fullWidth
+                            className="min-h-11"
+                          >
+                            <RotateCcw className="h-4 w-4" />
+                            <span>
+                              {delivery.returnStatus === "PENDING_RETURN"
+                                ? "Submit Return"
+                                : delivery.returnStatus ===
+                                  "RETURNED_FOR_CORRECTION"
+                                ? "Fix Return"
+                                : "View Return"}
+                            </span>
+                          </Button>
+                        </Link>
+                      )}
+                    {(delivery.deliveryStatus === "RECONCILED" ||
+                      (delivery.deliveryStatus === "COMPLETED" &&
+                        delivery.creditClosure?.authorized)) && (
                       <Link
                         to={`/delivery/payment/${delivery.id}`}
                         className="flex-1"
@@ -423,7 +463,11 @@ export function DeliveryAssignmentsPage() {
                           className="min-h-11"
                         >
                           <IndianRupee className="h-4 w-4" />
-                          <span>Payments</span>
+                          <span>
+                            {delivery.deliveryStatus === "COMPLETED"
+                              ? "Credit Payments"
+                              : "Payments"}
+                          </span>
                         </Button>
                       </Link>
                     )}

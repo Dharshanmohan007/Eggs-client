@@ -7,7 +7,27 @@ export const DELIVERY_STATUS_OPTIONS = [
   { value: "IN_TRANSIT", label: "IN_TRANSIT" },
   { value: "REACHED_SHOP", label: "REACHED_SHOP" },
   { value: "RECONCILED", label: "RECONCILED" },
+  { value: "COMPLETED", label: "COMPLETED" },
   { value: "CANCELLED", label: "CANCELLED" },
+];
+
+export const DELIVERY_PAYMENT_STATUS_OPTIONS = [
+  { value: "UNPAID", label: "UNPAID" },
+  { value: "PENDING_VERIFICATION", label: "PENDING_VERIFICATION" },
+  { value: "PARTIALLY_PAID", label: "PARTIALLY_PAID" },
+  { value: "PAID", label: "PAID" },
+  { value: "REJECTED", label: "REJECTED" },
+  { value: "NOT_APPLICABLE", label: "NOT_APPLICABLE" },
+];
+
+export const RETURN_STATUS_OPTIONS = [
+  { value: "", label: "All Return Statuses" },
+  { value: "PENDING_RETURN", label: "PENDING_RETURN" },
+  { value: "SUBMITTED", label: "SUBMITTED" },
+  { value: "RETURNED_FOR_CORRECTION", label: "RETURNED_FOR_CORRECTION" },
+  { value: "RESUBMITTED", label: "RESUBMITTED" },
+  { value: "CONFIRMED", label: "CONFIRMED" },
+  { value: "NOT_REQUIRED", label: "NOT_REQUIRED" },
 ];
 
 export const RECONCILIATION_STATUS_OPTIONS = [
@@ -59,6 +79,7 @@ export const getDeliveryStatusTone = (status) => {
     case "ACCEPTED":
     case "REACHED_SHOP":
     case "RECONCILED":
+    case "COMPLETED":
       return "success";
     case "ASSIGNED":
     case "DISPATCHED":
@@ -112,6 +133,22 @@ export const getDeliveryPaymentStatusTone = (status) => {
       return "warning";
     case "REJECTED":
       return "error";
+    default:
+      return "neutral";
+  }
+};
+
+export const getReturnStatusTone = (status) => {
+  switch (status) {
+    case "CONFIRMED":
+    case "NOT_REQUIRED":
+      return "success";
+    case "SUBMITTED":
+    case "RESUBMITTED":
+      return "info";
+    case "PENDING_RETURN":
+    case "RETURNED_FOR_CORRECTION":
+      return "warning";
     default:
       return "neutral";
   }
@@ -190,6 +227,21 @@ export const formatDateTime = (isoString) => {
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleString();
+};
+
+export const formatIstDateTime = (isoString) => {
+  if (!isoString) return "—";
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return "—";
+  return `${new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(d)} IST`;
 };
 
 export const computeConversionFactor = (unit, packagingConfig) => {

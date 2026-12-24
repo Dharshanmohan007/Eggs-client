@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Alert,
@@ -10,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
   Input,
-  Textarea,
 } from "../../components/ui/index.js";
 import { ROUTES } from "../../constants/routes.js";
 import { authService } from "../../services/authService.js";
@@ -19,7 +19,7 @@ import {
   validatePasswordStrength,
 } from "../../utils/authHelpers.js";
 
-export function DeliverySignupPage() {
+export function AdminRegisterPage() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -28,8 +28,8 @@ export function DeliverySignupPage() {
     phone: "",
     password: "",
     confirmPassword: "",
-    address: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -45,7 +45,10 @@ export function DeliverySignupPage() {
     }
   };
 
-  const validateForm = () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+
     const errors = {};
     if (form.fullName.trim().length < 2) {
       errors.fullName = "Full name must be at least 2 characters.";
@@ -56,21 +59,15 @@ export function DeliverySignupPage() {
     if (!form.phone.trim()) {
       errors.phone = "Phone number is required.";
     }
-    const pwdError = validatePasswordStrength(form.password);
-    if (pwdError) {
-      errors.password = pwdError;
+
+    const passwordIssue = validatePasswordStrength(form.password);
+    if (passwordIssue) {
+      errors.password = passwordIssue;
     }
     if (form.password !== form.confirmPassword) {
       errors.confirmPassword = "Passwords do not match.";
     }
-    return errors;
-  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (submitting) return;
-
-    const errors = validateForm();
     if (Object.keys(errors).length) {
       setFieldErrors(errors);
       return;
@@ -81,27 +78,22 @@ export function DeliverySignupPage() {
     setFieldErrors({});
 
     try {
-      const result = await authService.signupDelivery({
+      await authService.signupAdmin({
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
         password: form.password,
         confirmPassword: form.confirmPassword,
-        address: form.address.trim(),
       });
 
-      navigate(ROUTES.PENDING_APPROVAL, {
+      navigate(ROUTES.LOGIN, {
         replace: true,
-        state: {
-          email: result.user?.email || form.email.trim(),
-          role: "DELIVERY_PERSONNEL",
-          newlyRegistered: true,
-        },
+        state: { justRegisteredEmail: form.email.trim() },
       });
     } catch (error) {
       setFieldErrors(extractFieldErrors(error?.details));
       setSubmitError(
-        error?.message || "Registration failed. Please check your details."
+        error?.message || "Unable to register administrator account."
       );
     } finally {
       setSubmitting(false);
@@ -112,10 +104,15 @@ export function DeliverySignupPage() {
     <div className="mx-auto w-full max-w-lg">
       <Card>
         <CardHeader>
-          <CardTitle>Delivery Personnel Signup</CardTitle>
+          <div className="mb-1 flex items-center gap-2 text-brand-primary">
+            <ShieldCheck className="h-4 w-4" />
+            <span className="text-xs font-semibold uppercase tracking-wide">
+              Administrator Access
+            </span>
+          </div>
+          <CardTitle>Administrator Registration</CardTitle>
           <CardDescription>
-            Register for a delivery account. Administrator approval is required
-            before signing in.
+            Create an administrator account for Green Valley Eggs operations. Delivery partner accounts are created inside the Admin Portal.
           </CardDescription>
         </CardHeader>
 
@@ -131,7 +128,7 @@ export function DeliverySignupPage() {
               label="Full name"
               name="fullName"
               autoComplete="name"
-              placeholder="Enter your full name"
+              placeholder="Enter full name"
               value={form.fullName}
               onChange={handleChange}
               error={fieldErrors.fullName}
@@ -144,7 +141,7 @@ export function DeliverySignupPage() {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="driver@example.com"
+                placeholder="admin@greenvalley.in"
                 value={form.email}
                 onChange={handleChange}
                 error={fieldErrors.email}
@@ -165,23 +162,38 @@ export function DeliverySignupPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input
-                label="Password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Minimum 8 characters"
-                hint="Include uppercase, lowercase, number, and symbol."
-                value={form.password}
-                onChange={handleChange}
-                error={fieldErrors.password}
-                required
-              />
+              <div className="relative">
+                <Input
+                  label="Password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder="Minimum 8 characters"
+                  hint="Include uppercase, lowercase, number, and symbol."
+                  value={form.password}
+                  onChange={handleChange}
+                  error={fieldErrors.password}
+                  className="pr-10"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute top-8 right-2.5 rounded p-1 text-ink-secondary hover:text-ink-primary cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
 
               <Input
                 label="Confirm password"
                 name="confirmPassword"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 placeholder="Re-enter password"
                 value={form.confirmPassword}
@@ -191,33 +203,18 @@ export function DeliverySignupPage() {
               />
             </div>
 
-            <Textarea
-              label="Address (optional)"
-              name="address"
-              rows={2}
-              placeholder="Street, area, city"
-              value={form.address}
-              onChange={handleChange}
-              error={fieldErrors.address}
-            />
-
             <Button type="submit" fullWidth loading={submitting}>
-              Submit Registration
+              Register Administrator Account
             </Button>
           </CardContent>
 
-          <CardFooter className="justify-between text-xs text-ink-secondary">
+          <CardFooter className="justify-center text-xs text-ink-secondary">
+            Already have an account?{" "}
             <Link
               to={ROUTES.LOGIN}
-              className="font-semibold text-ink-primary underline-offset-2 hover:underline"
+              className="ml-1 font-semibold text-brand-primary underline-offset-2 hover:underline"
             >
-              Back to Sign In
-            </Link>
-            <Link
-              to={ROUTES.SIGNUP}
-              className="underline-offset-2 hover:underline"
-            >
-              Change account type
+              Sign in
             </Link>
           </CardFooter>
         </form>

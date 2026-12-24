@@ -6,25 +6,12 @@ export const authService = {
     return response.data?.data?.user || null;
   },
 
-  async signupDelivery(payload) {
-    const response = await apiClient.post("/auth/signup/delivery", payload);
-    return {
-      message: response.data?.message,
-      user: response.data?.data?.user || null,
-    };
-  },
-
   async signupAdmin(payload) {
     const response = await apiClient.post("/auth/signup/admin", payload);
     return {
       message: response.data?.message,
       user: response.data?.data?.user || null,
     };
-  },
-
-  async createAdminInvitation(payload) {
-    const response = await apiClient.post("/auth/invitations/admin", payload);
-    return response.data?.data?.invitation || null;
   },
 
   async getCurrentUser() {
@@ -48,6 +35,11 @@ export const authService = {
 
   async resetPassword(payload) {
     const response = await apiClient.post("/auth/reset-password", payload);
+    return response.data?.message;
+  },
+
+  async activateAccount(payload) {
+    const response = await apiClient.post("/auth/activate-account", payload);
     return response.data?.message;
   },
 };

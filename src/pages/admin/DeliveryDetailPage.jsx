@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, Ban, Clock, IndianRupee, RefreshCw, Truck } from "lucide-react";
+import {
+  ArrowLeft,
+  Ban,
+  CheckCircle2,
+  Clock,
+  IndianRupee,
+  Lock,
+  RefreshCw,
+  RotateCcw,
+  Truck,
+} from "lucide-react";
 import { DeliveryBillingSummaryCard } from "../../components/delivery/DeliveryBillingSummaryCard.jsx";
+import { DeliveryClosureModal } from "../../components/delivery/DeliveryClosureModal.jsx";
 import { DeliveryTimelineCard } from "../../components/delivery/DeliveryTimelineCard.jsx";
 import { DispatchConfirmModal } from "../../components/delivery/DispatchConfirmModal.jsx";
 import { PaymentEvidencePreviewModal } from "../../components/delivery/PaymentEvidencePreviewModal.jsx";
@@ -10,6 +21,8 @@ import { PaymentSubmissionFormCard } from "../../components/delivery/PaymentSubm
 import { PaymentVerifyModals } from "../../components/delivery/PaymentVerifyModals.jsx";
 import { ReconciliationHistoryCard } from "../../components/delivery/ReconciliationHistoryCard.jsx";
 import { ReconciliationReviewModals } from "../../components/delivery/ReconciliationReviewModals.jsx";
+import { WarehouseInspectionModals } from "../../components/delivery/WarehouseInspectionModals.jsx";
+import { WarehouseReturnHistoryCard } from "../../components/delivery/WarehouseReturnHistoryCard.jsx";
 import {
   Alert,
   Badge,
@@ -36,6 +49,7 @@ import {
   getDeliveryStatusTone,
   getReconciliationStatusTone,
   getReservationStatusTone,
+  getReturnStatusTone,
 } from "../../utils/deliveryStatus.js";
 
 export function DeliveryDetailPage() {
@@ -47,6 +61,7 @@ export function DeliveryDetailPage() {
     reconciliation: null,
     eligibility: null,
     paymentsOverview: null,
+    returnOverview: null,
     error: null,
   });
   const [feedback, setFeedback] = useState(
@@ -79,13 +94,16 @@ export function DeliveryDetailPage() {
   const [showAdminPaymentForm, setShowAdminPaymentForm] = useState(false);
   const [evidencePayment, setEvidencePayment] = useState(null);
   const [verifyTarget, setVerifyTarget] = useState(null);
+  const [inspectModalMode, setInspectModalMode] = useState(null);
+  const [closureModalOpen, setClosureModalOpen] = useState(false);
 
   const loadDelivery = useCallback(async () => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
     try {
-      const [result, paymentsOverview] = await Promise.all([
+      const [result, paymentsOverview, returnOverview] = await Promise.all([
         deliveryService.getDeliveryReconciliation(id),
         deliveryService.getDeliveryPaymentsOverview(id),
+        deliveryService.getDeliveryReturnOverview(id),
       ]);
       setState({
         loading: false,
@@ -93,6 +111,7 @@ export function DeliveryDetailPage() {
         reconciliation: result.reconciliation,
         eligibility: result.eligibility,
         paymentsOverview,
+        returnOverview,
         error: null,
       });
     } catch (error) {
@@ -378,6 +397,19 @@ export function DeliveryDetailPage() {
             {d.reachedShopAt && (
               <p className="text-xs text-ink-secondary">
                 Reached Shop: {formatDateTime(d.reachedShopAt)}
+              </p>
+            )}
+            {d.returnStatus && d.returnStatus !== "NOT_APPLICABLE" && (
+              <div className="pt-1 flex items-center gap-1.5">
+                <span className="text-xs text-ink-secondary">Return:</span>
+                <Badge tone={getReturnStatusTone(d.returnStatus)}>
+                  {d.returnStatus}
+                </Badge>
+              </div>
+            )}
+            {d.completedAt && (
+              <p className="text-xs text-ink-secondary">
+                Completed: {formatDateTime(d.completedAt)}
               </p>
             )}
             {d.cancelledAt && (
@@ -803,6 +835,336 @@ export function DeliveryDetailPage() {
         </div>
       )}
 
+      {state.returnOverview &&
+        d.reconciliationStatus === "APPROVED" &&
+        (d.deliveryStatus === "RECONCILED" ||
+          d.deliveryStatus === "COMPLETED") && (
+          <div className="space-y-4">
+            <Card>
+              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <RotateCcw className="h-4 w-4 text-ink-secondary" />
+                    <CardTitle>Warehouse Return &amp; Inspection</CardTitle>
+                    <Badge
+                      tone={getReturnStatusTone(
+                        state.returnOverview.eligibility?.effectiveReturnStatus ||
+                          d.returnStatus
+                      )}
+                    >
+                      RET:{" "}
+                      {state.returnOverview.eligibility?.effectiveReturnStatus ||
+                        d.returnStatus}
+                    </Badge>
+                  </div>
+                  <CardDescription>
+                    Physical return verification, stock restoration for sound eggs, and write-offs for damaged or missing quantities.
+                  </CardDescription>
+                </div>
+
+                {state.returnOverview.eligibility?.canAdminInspect && (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => setInspectModalMode("inspect")}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>Inspect &amp; Confirm Return</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setInspectModalMode("return-for-correction")
+                      }
+                    >
+                      <span>Return for Correction</span>
+                    </Button>
+                  </div>
+                )}
+              </CardHeader>
+
+              <CardContent className="space-y-4">
+                {state.returnOverview.eligibility?.effectiveReturnStatus ===
+                  "NOT_REQUIRED" && (
+                  <Alert variant="info">
+                    Zero approved undelivered eggs — no physical warehouse return is required.
+                    {(state.returnOverview.reconciliation?.totals
+                      ?.damagedEggs ?? 0) > 0
+                      ? d.reconciledDamageWriteOffRecordedAt
+                        ? ` Reconciled damaged eggs (${state.returnOverview.reconciliation.totals.damagedEggs}) have been recorded as a non-stock write-off movement.`
+                        : ` Reconciled damaged eggs (${state.returnOverview.reconciliation.totals.damagedEggs}) will be recorded as a non-stock write-off movement upon closure.`
+                      : ""}
+                  </Alert>
+                )}
+
+                {state.returnOverview.eligibility?.effectiveReturnStatus ===
+                  "PENDING_RETURN" && (
+                  <Alert variant="info">
+                    Waiting for assigned driver to submit returned undelivered eggs (
+                    {Number(
+                      state.returnOverview.reconciliation?.totals
+                        ?.undeliveredEggs || 0
+                    ).toLocaleString()}{" "}
+                    eggs approved as undelivered).
+                  </Alert>
+                )}
+
+                {state.returnOverview.eligibility?.effectiveReturnStatus ===
+                  "RETURNED_FOR_CORRECTION" &&
+                  state.returnOverview.warehouseReturn?.inspectionReason && (
+                    <Alert
+                      variant="warning"
+                      title="Returned to Driver for Correction"
+                    >
+                      {state.returnOverview.warehouseReturn.inspectionReason}
+                    </Alert>
+                  )}
+
+                {state.returnOverview.warehouseReturn && (
+                  <div className="overflow-x-auto rounded-md border border-line">
+                    <table className="min-w-full divide-y divide-line text-sm">
+                      <thead className="bg-surface-subtle text-left text-xs font-semibold text-ink-secondary">
+                        <tr>
+                          <th className="px-3 py-2">Product</th>
+                          <th className="px-3 py-2 text-right">
+                            Undelivered
+                          </th>
+                          <th className="px-3 py-2 text-right">
+                            Driver Ret / Short
+                          </th>
+                          <th className="px-3 py-2 text-right">Received</th>
+                          <th className="px-3 py-2 text-right">Dock Diff</th>
+                          <th className="px-3 py-2 text-right">Sound (+)</th>
+                          <th className="px-3 py-2 text-right">Damaged</th>
+                          <th className="px-3 py-2 text-right">Missing</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {(state.returnOverview.warehouseReturn.items || []).map(
+                          (ri) => (
+                            <tr key={ri.inventoryItem}>
+                              <td className="px-3 py-2 font-medium text-ink-primary">
+                                {ri.itemNameSnapshot}
+                              </td>
+                              <td className="px-3 py-2 text-right tabular-nums">
+                                {ri.approvedUndeliveredEggs}
+                              </td>
+                              <td className="px-3 py-2 text-right tabular-nums">
+                                {ri.driverReturnedEggs} /{" "}
+                                <span className="text-status-warning">
+                                  {ri.driverShortageEggs}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2 text-right tabular-nums">
+                                {ri.warehouseReceivedEggs ?? "—"}
+                              </td>
+                              <td className="px-3 py-2 text-right tabular-nums text-xs">
+                                {(ri.warehouseSurplusEggs ?? 0) > 0 ? (
+                                  <Badge tone="info">
+                                    Surplus +{ri.warehouseSurplusEggs}
+                                  </Badge>
+                                ) : (ri.warehouseShortageEggs ?? 0) > 0 ? (
+                                  <span className="text-status-error">
+                                    Short {ri.warehouseShortageEggs}
+                                  </span>
+                                ) : ri.warehouseReceivedEggs !== null ? (
+                                  "—"
+                                ) : (
+                                  "—"
+                                )}
+                              </td>
+                              <td className="px-3 py-2 text-right tabular-nums font-semibold text-status-success">
+                                {ri.acceptedSoundEggs ?? "—"}
+                              </td>
+                              <td className="px-3 py-2 text-right tabular-nums">
+                                {ri.rejectedDamagedEggs ?? "—"}
+                              </td>
+                              <td className="px-3 py-2 text-right tabular-nums text-status-error">
+                                {ri.finalMissingEggs ?? "—"}
+                              </td>
+                            </tr>
+                          )
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {(state.returnOverview.warehouseReturn ||
+                  (state.returnOverview.inventoryMovements || []).length >
+                    0) && (
+                  <WarehouseReturnHistoryCard
+                    warehouseReturn={state.returnOverview.warehouseReturn}
+                    inventoryMovements={state.returnOverview.inventoryMovements}
+                  />
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Final Delivery Closure Card */}
+            <Card>
+              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-ink-secondary" />
+                    <CardTitle>Final Delivery Closure</CardTitle>
+                    <Badge
+                      tone={
+                        d.deliveryStatus === "COMPLETED"
+                          ? "success"
+                          : "warning"
+                      }
+                    >
+                      {d.deliveryStatus === "COMPLETED" ? "CLOSED" : "OPEN"}
+                    </Badge>
+                  </div>
+                  <CardDescription>
+                    Close this delivery after warehouse return clearance and verified payment (or authorized credit / legacy exception).
+                  </CardDescription>
+                </div>
+
+                {d.deliveryStatus === "RECONCILED" &&
+                  state.returnOverview.eligibility?.closure && (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      disabled={
+                        !state.returnOverview.eligibility.closure
+                          .canStandardClose &&
+                        !state.returnOverview.eligibility.closure
+                          .canCreditClose &&
+                        !state.returnOverview.eligibility.closure.canLegacyClose
+                      }
+                      onClick={() => setClosureModalOpen(true)}
+                    >
+                      <Lock className="h-4 w-4" />
+                      <span>
+                        {state.returnOverview.eligibility.closure.canCreditClose
+                          ? "Authorize Credit & Close"
+                          : state.returnOverview.eligibility.closure
+                              .canLegacyClose
+                          ? "Authorize Legacy Closure"
+                          : "Close Delivery"}
+                      </span>
+                    </Button>
+                  )}
+              </CardHeader>
+
+              <CardContent className="space-y-3 text-sm">
+                {d.deliveryStatus === "COMPLETED" ? (
+                  <div className="space-y-3">
+                    <Alert variant="success" title="Delivery Completed & Closed">
+                      Closed at {formatDateTime(d.closedAt || d.completedAt)}
+                      {d.closedBy?.fullName
+                        ? ` by ${d.closedBy.fullName}`
+                        : ""}
+                      .
+                      {d.closureNotes ? ` Notes: ${d.closureNotes}` : ""}
+                    </Alert>
+
+                    {d.creditClosure?.authorized && (
+                      <Alert
+                        variant="warning"
+                        title="Authorized Credit Closure"
+                      >
+                        <p>
+                          Closed with outstanding credit snapshot of{" "}
+                          <strong>
+                            {formatPaiseToInr(
+                              d.creditClosure.outstandingBalanceAtClosurePaise
+                            )}
+                          </strong>{" "}
+                          · Current outstanding:{" "}
+                          <strong>
+                            {formatPaiseToInr(
+                              state.paymentsOverview?.financialSummary
+                                ?.outstandingPaise ?? 0
+                            )}
+                          </strong>
+                        </p>
+                        <p className="mt-1 text-xs">
+                          Authorized by{" "}
+                          {d.creditClosure.authorizedBy?.fullName || "Admin"} on{" "}
+                          {formatDateTime(d.creditClosure.authorizedAt)} — Reason:{" "}
+                          {d.creditClosure.reason}
+                        </p>
+                      </Alert>
+                    )}
+
+                    {d.legacyUnpricedClosure?.authorized && (
+                      <Alert
+                        variant="warning"
+                        title="Authorized Legacy Unpriced Closure"
+                      >
+                        Authorized by{" "}
+                        {d.legacyUnpricedClosure.authorizedBy?.fullName ||
+                          "Admin"}{" "}
+                        on{" "}
+                        {formatDateTime(d.legacyUnpricedClosure.authorizedAt)} —
+                        Reason: {d.legacyUnpricedClosure.reason}
+                      </Alert>
+                    )}
+                  </div>
+                ) : (
+                  <div className="grid gap-2 text-xs text-ink-secondary sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded-md border border-line bg-surface-subtle p-2.5">
+                      <span className="block font-medium text-ink-primary">
+                        Reconciliation
+                      </span>
+                      <span>
+                        {state.returnOverview.eligibility?.closure
+                          ?.reconciliationApproved
+                          ? "Approved"
+                          : "Pending"}
+                      </span>
+                    </div>
+                    <div className="rounded-md border border-line bg-surface-subtle p-2.5">
+                      <span className="block font-medium text-ink-primary">
+                        Warehouse Return
+                      </span>
+                      <span>
+                        {state.returnOverview.eligibility?.closure?.returnCleared
+                          ? `Cleared (${state.returnOverview.eligibility.effectiveReturnStatus})`
+                          : `Blocked (${state.returnOverview.eligibility?.effectiveReturnStatus})`}
+                      </span>
+                    </div>
+                    <div className="rounded-md border border-line bg-surface-subtle p-2.5">
+                      <span className="block font-medium text-ink-primary">
+                        Pending Payments
+                      </span>
+                      <span>
+                        {state.returnOverview.eligibility?.closure
+                          ?.hasPendingPayments
+                          ? "Blocked — Verify/Reject pending payments first"
+                          : "None pending"}
+                      </span>
+                    </div>
+                    <div className="rounded-md border border-line bg-surface-subtle p-2.5">
+                      <span className="block font-medium text-ink-primary">
+                        Settlement Policy
+                      </span>
+                      <span>
+                        {state.returnOverview.eligibility?.closure
+                          ?.isUnpricedLegacy
+                          ? "Legacy unpriced — Exception required"
+                          : (state.returnOverview.eligibility?.closure
+                              ?.outstandingPaise ?? 0) === 0
+                          ? "Settled (₹0.00)"
+                          : `Credit Exception (${formatPaiseToInr(
+                              state.returnOverview.eligibility?.closure
+                                ?.outstandingPaise
+                            )} due)`}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
       <DeliveryTimelineCard delivery={d} />
 
       {/* Assignment History */}
@@ -1060,6 +1422,40 @@ export function DeliveryDetailPage() {
                 : `Payment ${formatPaiseToInr(
                     result?.payment?.amountPaise
                   )} marked REJECTED.`,
+          });
+          void loadDelivery();
+        }}
+      />
+
+      <WarehouseInspectionModals
+        deliveryId={d.id}
+        deliveryReference={d.deliveryReference}
+        warehouseReturn={state.returnOverview?.warehouseReturn || null}
+        mode={inspectModalMode}
+        onClose={() => setInspectModalMode(null)}
+        onSuccess={(_res, mode) => {
+          setInspectModalMode(null);
+          setFeedback({
+            variant: mode === "inspect" ? "success" : "warning",
+            message:
+              mode === "inspect"
+                ? "Warehouse return confirmed and inventory updated."
+                : "Warehouse return sent back to driver for correction.",
+          });
+          void loadDelivery();
+        }}
+      />
+
+      <DeliveryClosureModal
+        open={closureModalOpen}
+        delivery={d}
+        closureEligibility={state.returnOverview?.eligibility?.closure || null}
+        onClose={() => setClosureModalOpen(false)}
+        onSuccess={() => {
+          setClosureModalOpen(false);
+          setFeedback({
+            variant: "success",
+            message: `Delivery ${d.deliveryReference} closed and marked COMPLETED.`,
           });
           void loadDelivery();
         }}

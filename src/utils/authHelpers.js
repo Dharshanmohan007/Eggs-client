@@ -4,6 +4,7 @@ export const ROLES = {
   SUPER_ADMIN: "SUPER_ADMIN",
   ADMIN: "ADMIN",
   DELIVERY_PERSONNEL: "DELIVERY_PERSONNEL",
+  SHOPKEEPER: "SHOPKEEPER",
 };
 
 export const ADMIN_ROLES = [ROLES.SUPER_ADMIN, ROLES.ADMIN];
@@ -14,6 +15,9 @@ export const getDashboardRouteForRole = (role) => {
   }
   if (role === ROLES.DELIVERY_PERSONNEL) {
     return ROUTES.DELIVERY_DASHBOARD;
+  }
+  if (role === ROLES.SHOPKEEPER) {
+    return ROUTES.SHOP_DASHBOARD;
   }
   return ROUTES.LOGIN;
 };

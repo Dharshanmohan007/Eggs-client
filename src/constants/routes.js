@@ -3,10 +3,10 @@ export const ROUTES = {
   LOGIN: "/login",
   SIGNUP: "/signup",
   SIGNUP_ADMIN: "/signup/admin",
-  SIGNUP_DELIVERY: "/signup/delivery",
   PENDING_APPROVAL: "/pending-approval",
   FORGOT_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
+  ACTIVATE_ACCOUNT: "/activate-account",
   CHANGE_PASSWORD: "/change-password",
 
   // Admin portal routes
@@ -24,6 +24,7 @@ export const ROUTES = {
   ADMIN_DELIVERIES_DETAIL: "/admin/deliveries/:id",
   ADMIN_RECONCILIATIONS: "/admin/reconciliations",
   ADMIN_PAYMENTS: "/admin/payments",
+  ADMIN_RETURNS: "/admin/returns",
   ADMIN_REPORTS: "/admin/reports",
   ADMIN_NOTIFICATIONS: "/admin/notifications",
   ADMIN_AUDIT_LOGS: "/admin/audit-logs",
@@ -36,8 +37,13 @@ export const ROUTES = {
   DELIVERY_ACTIVE: "/delivery/active",
   DELIVERY_DETAIL: "/delivery/deliveries/:id",
   DELIVERY_RECONCILIATION: "/delivery/deliveries/:id/reconciliation",
+  DELIVERY_RETURN: "/delivery/deliveries/:id/return",
   DELIVERY_PAYMENT: "/delivery/payment/:id",
   DELIVERY_HISTORY: "/delivery/history",
   DELIVERY_NOTIFICATIONS: "/delivery/notifications",
   DELIVERY_PROFILE: "/delivery/profile",
+
+  // Shopkeeper portal routes
+  SHOP_DASHBOARD: "/shop/dashboard",
+  SHOP_PROFILE: "/shop/profile",
 };

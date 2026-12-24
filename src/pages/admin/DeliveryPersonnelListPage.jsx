@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Copy, UserPlus } from "lucide-react";
+import { CreateUserCredentialModal } from "../../components/admin/CreateUserCredentialModal.jsx";
 import {
   Alert,
   Badge,
@@ -16,6 +18,7 @@ import {
 } from "../../components/ui/index.js";
 import { ROUTES } from "../../constants/routes.js";
 import { adminUsersService } from "../../services/adminUsersService.js";
+import { ROLES } from "../../utils/authHelpers.js";
 
 const STATUS_BADGE_TONE = {
   ACTIVE: "success",
@@ -59,6 +62,8 @@ export function DeliveryPersonnelListPage({
     error: null,
   });
   const [feedback, setFeedback] = useState(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [issuedCredentials, setIssuedCredentials] = useState(null);
   const [modalState, setModalState] = useState({
     open: false,
     type: null,
@@ -258,6 +263,7 @@ export function DeliveryPersonnelListPage({
             row.accountStatus === "REJECTED") && (
             <Button
               size="sm"
+              variant="success"
               onClick={() => openActionModal("approve", row)}
             >
               Approve
@@ -266,7 +272,7 @@ export function DeliveryPersonnelListPage({
           {row.accountStatus === "PENDING_APPROVAL" && (
             <Button
               size="sm"
-              variant="outline"
+              variant="danger"
               onClick={() => openActionModal("reject", row)}
             >
               Reject
@@ -284,6 +290,7 @@ export function DeliveryPersonnelListPage({
           {row.accountStatus === "SUSPENDED" && (
             <Button
               size="sm"
+              variant="success"
               onClick={() => openActionModal("reactivate", row)}
             >
               Reactivate
@@ -308,13 +315,13 @@ export function DeliveryPersonnelListPage({
             ? "Pending Personnel Approvals"
             : "Delivery Personnel"
         }
-        description="Review delivery personnel registrations, manage approval status, and monitor availability."
+        description="Create delivery partner login credentials, review registrations, manage approval status, and monitor availability."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link to={ROUTES.ADMIN_DELIVERY_PERSONNEL}>
               <Button
                 size="sm"
-                variant={!pendingOnlyView ? "primary" : "outline"}
+                variant={!pendingOnlyView ? "secondary" : "outline"}
               >
                 All Personnel
               </Button>
@@ -322,17 +329,71 @@ export function DeliveryPersonnelListPage({
             <Link to={ROUTES.ADMIN_DELIVERY_PERSONNEL_PENDING}>
               <Button
                 size="sm"
-                variant={pendingOnlyView ? "primary" : "outline"}
+                variant={pendingOnlyView ? "secondary" : "outline"}
               >
                 Pending Queue
               </Button>
             </Link>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => setCreateOpen(true)}
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>Create Delivery Account</span>
+            </Button>
           </div>
         }
       />
 
       {feedback && (
         <Alert variant={feedback.variant}>{feedback.message}</Alert>
+      )}
+
+      {issuedCredentials && (
+        <Alert
+          variant="success"
+          title={`Credentials issued for ${issuedCredentials.user.fullName}`}
+          action={
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  navigator.clipboard?.writeText(
+                    `Email: ${issuedCredentials.user.email}\nPassword: ${issuedCredentials.temporaryPassword}`
+                  )
+                }
+              >
+                <Copy className="h-3.5 w-3.5" />
+                <span>Copy</span>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setIssuedCredentials(null)}
+              >
+                Dismiss
+              </Button>
+            </div>
+          }
+        >
+          <div className="mt-1 space-y-0.5 text-xs">
+            <p>
+              Email:{" "}
+              <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-ink-primary">
+                {issuedCredentials.user.email}
+              </code>{" "}
+              · Initial Password:{" "}
+              <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-ink-primary">
+                {issuedCredentials.temporaryPassword}
+              </code>
+            </p>
+            <p>
+              Save or share this password now — for security it will not be displayed again.
+            </p>
+          </div>
+        </Alert>
       )}
 
       <Card>
@@ -482,6 +543,21 @@ export function DeliveryPersonnelListPage({
           )}
         </div>
       </Modal>
+
+      <CreateUserCredentialModal
+        open={createOpen}
+        role={ROLES.DELIVERY_PERSONNEL}
+        onClose={() => setCreateOpen(false)}
+        onCreated={({ user, temporaryPassword }) => {
+          setCreateOpen(false);
+          setIssuedCredentials({ user, temporaryPassword });
+          setFeedback({
+            variant: "success",
+            message: `Delivery partner account created and activated for ${user.fullName}.`,
+          });
+          void fetchPersonnel();
+        }}
+      />
     </div>
   );
 }

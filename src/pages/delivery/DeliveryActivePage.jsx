@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardCheck, ExternalLink, IndianRupee, MapPin, Navigation, PackageCheck, RefreshCw } from "lucide-react";
+import {
+  ClipboardCheck,
+  ExternalLink,
+  IndianRupee,
+  MapPin,
+  Navigation,
+  PackageCheck,
+  RefreshCw,
+  RotateCcw,
+} from "lucide-react";
 import { AssignmentActionModals } from "../../components/delivery/AssignmentActionModals.jsx";
 import { DeliveryTimelineCard } from "../../components/delivery/DeliveryTimelineCard.jsx";
 import {
@@ -279,6 +288,27 @@ export function DeliveryActivePage() {
               </Button>
             </Link>
           )}
+
+          {d.deliveryStatus === "RECONCILED" &&
+            d.reconciliationStatus === "APPROVED" &&
+            d.returnStatus &&
+            d.returnStatus !== "NOT_REQUIRED" && (
+              <Link
+                to={`/delivery/deliveries/${d.id}/return`}
+                className="block"
+              >
+                <Button size="lg" variant="secondary" fullWidth className="min-h-12">
+                  <RotateCcw className="h-5 w-5" />
+                  <span>
+                    {d.returnStatus === "PENDING_RETURN"
+                      ? "Submit Warehouse Return"
+                      : d.returnStatus === "RETURNED_FOR_CORRECTION"
+                      ? "Fix & Resubmit Return"
+                      : "View Warehouse Return"}
+                  </span>
+                </Button>
+              </Link>
+            )}
 
           {d.deliveryStatus === "RECONCILED" && (
             <Link to={`/delivery/payment/${d.id}`} className="block">

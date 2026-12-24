@@ -41,4 +41,27 @@ export const shopService = {
     });
     return response.data?.data?.shop || null;
   },
+
+  async provisionShopkeeper(shopId, payload) {
+    const response = await apiClient.post(
+      `/shops/${shopId}/shopkeeper`,
+      payload
+    );
+    return response.data?.data || null;
+  },
+
+  async reissueShopkeeperActivation(shopId) {
+    const response = await apiClient.post(
+      `/shops/${shopId}/shopkeeper/reissue-activation`
+    );
+    return response.data?.data || null;
+  },
+
+  async unlinkShopkeeper(shopId, reason) {
+    const response = await apiClient.post(
+      `/shops/${shopId}/shopkeeper/unlink`,
+      { reason }
+    );
+    return response.data?.data || null;
+  },
 };

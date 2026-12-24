@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Alert,
   Button,
@@ -21,13 +21,15 @@ import {
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
+  const registeredEmail = location.state?.justRegisteredEmail || "";
 
-  const [form, setForm] = useState({
-    email: "",
+  const [form, setForm] = useState(() => ({
+    email: registeredEmail,
     password: "",
     rememberMe: false,
-  });
+  }));
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
@@ -108,6 +110,12 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} noValidate>
           <CardContent className="space-y-4">
+            {registeredEmail && (
+              <Alert variant="success" title="Registration complete">
+                Administrator account registered for{" "}
+                <strong className="text-ink-primary">{registeredEmail}</strong>. Sign in below.
+              </Alert>
+            )}
             {submitError && (
               <Alert variant="error" title="Sign in failed">
                 {submitError}
@@ -180,23 +188,17 @@ export function LoginPage() {
 
           <CardFooter className="flex-col items-stretch gap-2 text-center text-xs text-ink-secondary">
             <div>
-              New delivery personnel?{" "}
-              <Link
-                to={ROUTES.SIGNUP_DELIVERY}
-                className="font-semibold text-ink-primary underline-offset-2 hover:underline"
-              >
-                Register here
-              </Link>
-            </div>
-            <div>
-              Have an admin invitation?{" "}
+              New administrator?{" "}
               <Link
                 to={ROUTES.SIGNUP_ADMIN}
-                className="font-semibold text-ink-primary underline-offset-2 hover:underline"
+                className="font-semibold text-brand-primary underline-offset-2 hover:underline"
               >
-                Complete admin signup
+                Register admin account
               </Link>
             </div>
+            <p className="text-[11px] text-ink-muted">
+              Delivery partner? Sign in above using the credentials created by your administrator.
+            </p>
           </CardFooter>
         </form>
       </Card>

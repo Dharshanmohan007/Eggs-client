@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardCheck, ExternalLink, IndianRupee, MapPin, Navigation, PackageCheck, RefreshCw } from "lucide-react";
+import {
+  ClipboardCheck,
+  ExternalLink,
+  History,
+  IndianRupee,
+  MapPin,
+  Navigation,
+  PackageCheck,
+  RefreshCw,
+  RotateCcw,
+} from "lucide-react";
 import { AssignmentActionModals } from "../../components/delivery/AssignmentActionModals.jsx";
 import {
   Alert,
@@ -307,6 +317,32 @@ export function DeliveryDashboardPage() {
                   </Button>
                 </Link>
               )}
+              {activeDelivery.deliveryStatus === "RECONCILED" &&
+                activeDelivery.reconciliationStatus === "APPROVED" &&
+                activeDelivery.returnStatus &&
+                activeDelivery.returnStatus !== "NOT_REQUIRED" && (
+                  <Link
+                    to={`/delivery/deliveries/${activeDelivery.id}/return`}
+                    className="flex-1"
+                  >
+                    <Button
+                      size="lg"
+                      variant="secondary"
+                      fullWidth
+                      className="min-h-11"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      <span>
+                        {activeDelivery.returnStatus === "PENDING_RETURN"
+                          ? "Submit Return"
+                          : activeDelivery.returnStatus ===
+                            "RETURNED_FOR_CORRECTION"
+                          ? "Fix Return"
+                          : "View Return"}
+                      </span>
+                    </Button>
+                  </Link>
+                )}
               {activeDelivery.deliveryStatus === "RECONCILED" && (
                 <Link
                   to={`/delivery/payment/${activeDelivery.id}`}
@@ -366,12 +402,21 @@ export function DeliveryDashboardPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
           <CardTitle className="text-base">Recent Deliveries</CardTitle>
-          <Link
-            to={ROUTES.DELIVERY_ASSIGNMENTS}
-            className="text-xs font-medium text-ink-primary underline"
-          >
-            View All
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              to={ROUTES.DELIVERY_HISTORY}
+              className="inline-flex items-center gap-1 text-xs font-medium text-ink-primary underline"
+            >
+              <History className="h-3.5 w-3.5" />
+              <span>Completed</span>
+            </Link>
+            <Link
+              to={ROUTES.DELIVERY_ASSIGNMENTS}
+              className="text-xs font-medium text-ink-primary underline"
+            >
+              View All
+            </Link>
+          </div>
         </CardHeader>
         <CardContent className="divide-y divide-line p-0">
           {state.deliveries.slice(0, 5).map((item) => (

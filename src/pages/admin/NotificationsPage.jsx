@@ -28,6 +28,11 @@ const resolveEntityRoute = (entityType, entityId, role) => {
       ? `/delivery/deliveries/${entityId}/reconciliation`
       : `/admin/deliveries/${entityId}`;
   }
+  if (entityType === "WarehouseReturn") {
+    return role === "DELIVERY_PERSONNEL"
+      ? `/delivery/deliveries/${entityId}/return`
+      : `/admin/deliveries/${entityId}`;
+  }
   if (entityType === "Delivery") {
     return role === "DELIVERY_PERSONNEL"
       ? `/delivery/deliveries/${entityId}`

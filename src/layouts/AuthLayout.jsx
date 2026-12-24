@@ -10,13 +10,20 @@ export function AuthLayout() {
             to={ROUTES.LOGIN}
             className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-ink-primary"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded border border-line-strong bg-surface-subtle text-xs font-bold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-primary text-xs font-bold text-brand-primary-fg shadow-xs">
               GVE
             </span>
-            <span>Green Valley Eggs</span>
+            <div>
+              <span className="block leading-tight text-ink-primary">
+                Green Valley Eggs
+              </span>
+              <span className="block text-[11px] font-medium text-brand-primary">
+                Farm to Shop Distribution
+              </span>
+            </div>
           </Link>
-          <span className="text-xs text-ink-secondary">
-            Distribution Management System
+          <span className="hidden rounded-md border border-line bg-brand-accent-subtle px-2.5 py-1 text-xs font-medium text-status-warning sm:inline-block">
+            Operations &amp; Delivery Portal
           </span>
         </div>
       </header>
@@ -26,7 +33,7 @@ export function AuthLayout() {
       </main>
 
       <footer className="border-t border-line bg-surface px-4 py-3 text-center text-xs text-ink-muted">
-        Green Valley Eggs Operations Portal
+        Green Valley Eggs Distribution Management System
       </footer>
     </div>
   );

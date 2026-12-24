@@ -247,10 +247,22 @@ export function InventoryDetailPage() {
       key: "baseQuantityDelta",
       header: "Base Delta",
       align: "right",
-      render: (row) =>
-        `${row.baseQuantityDelta > 0 ? "+" : ""}${formatInt(
+      render: (row) => {
+        if (
+          row.movementType === "RETURN_DAMAGE_WRITE_OFF" ||
+          row.movementType === "RETURN_SHORTAGE_WRITE_OFF"
+        ) {
+          return (
+            <span className="text-xs text-status-warning">
+              Write-off: {formatInt(row.affectedBaseEggs ?? row.enteredQuantity)}{" "}
+              eggs (0 delta)
+            </span>
+          );
+        }
+        return `${row.baseQuantityDelta > 0 ? "+" : ""}${formatInt(
           row.baseQuantityDelta
-        )} eggs`,
+        )} eggs`;
+      },
     },
     {
       key: "balance",
@@ -587,6 +599,15 @@ export function InventoryDetailPage() {
                     { value: "STOCK_RESERVED", label: "STOCK_RESERVED" },
                     { value: "STOCK_RELEASED", label: "STOCK_RELEASED" },
                     { value: "STOCK_DISPATCHED", label: "STOCK_DISPATCHED" },
+                    { value: "RETURN_IN", label: "RETURN_IN" },
+                    {
+                      value: "RETURN_DAMAGE_WRITE_OFF",
+                      label: "RETURN_DAMAGE_WRITE_OFF",
+                    },
+                    {
+                      value: "RETURN_SHORTAGE_WRITE_OFF",
+                      label: "RETURN_SHORTAGE_WRITE_OFF",
+                    },
                   ]}
                   onChange={(e) =>
                     setMovementFilter({

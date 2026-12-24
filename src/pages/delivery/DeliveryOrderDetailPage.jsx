@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ClipboardCheck, Clock, ExternalLink, IndianRupee, MapPin, Navigation, Phone } from "lucide-react";
+import {
+  ArrowLeft,
+  ClipboardCheck,
+  Clock,
+  ExternalLink,
+  IndianRupee,
+  MapPin,
+  Navigation,
+  Phone,
+  RotateCcw,
+} from "lucide-react";
 import { AssignmentActionModals } from "../../components/delivery/AssignmentActionModals.jsx";
 import { DeliveryTimelineCard } from "../../components/delivery/DeliveryTimelineCard.jsx";
 import {
@@ -392,25 +402,51 @@ export function DeliveryOrderDetailPage() {
       )}
 
       {(d.deliveryStatus === "REACHED_SHOP" ||
-        d.deliveryStatus === "RECONCILED") && (
+        d.deliveryStatus === "RECONCILED" ||
+        (d.deliveryStatus === "COMPLETED" && d.creditClosure?.authorized)) && (
         <div className="pt-2 space-y-2">
-          <Link to={`/delivery/deliveries/${d.id}/reconciliation`} className="block">
-            <Button size="lg" fullWidth className="min-h-12 text-base">
-              <ClipboardCheck className="h-5 w-5" />
-              <span>
-                {d.reconciliationStatus === "NOT_SUBMITTED"
-                  ? "Submit Quantity Reconciliation"
-                  : d.reconciliationStatus === "RETURNED_FOR_CORRECTION"
-                  ? "Fix & Resubmit Reconciliation"
-                  : "View Reconciliation Status"}
-              </span>
-            </Button>
-          </Link>
-          {d.deliveryStatus === "RECONCILED" && (
+          {(d.deliveryStatus === "REACHED_SHOP" ||
+            d.deliveryStatus === "RECONCILED") && (
+            <Link to={`/delivery/deliveries/${d.id}/reconciliation`} className="block">
+              <Button size="lg" fullWidth className="min-h-12 text-base">
+                <ClipboardCheck className="h-5 w-5" />
+                <span>
+                  {d.reconciliationStatus === "NOT_SUBMITTED"
+                    ? "Submit Quantity Reconciliation"
+                    : d.reconciliationStatus === "RETURNED_FOR_CORRECTION"
+                    ? "Fix & Resubmit Reconciliation"
+                    : "View Reconciliation Status"}
+                </span>
+              </Button>
+            </Link>
+          )}
+          {d.deliveryStatus === "RECONCILED" &&
+            d.reconciliationStatus === "APPROVED" &&
+            d.returnStatus &&
+            d.returnStatus !== "NOT_REQUIRED" && (
+              <Link to={`/delivery/deliveries/${d.id}/return`} className="block">
+                <Button size="lg" variant="secondary" fullWidth className="min-h-12 text-base">
+                  <RotateCcw className="h-5 w-5" />
+                  <span>
+                    {d.returnStatus === "PENDING_RETURN"
+                      ? "Submit Warehouse Return"
+                      : d.returnStatus === "RETURNED_FOR_CORRECTION"
+                      ? "Fix & Resubmit Return"
+                      : "View Warehouse Return"}
+                  </span>
+                </Button>
+              </Link>
+            )}
+          {(d.deliveryStatus === "RECONCILED" ||
+            (d.deliveryStatus === "COMPLETED" && d.creditClosure?.authorized)) && (
             <Link to={`/delivery/payment/${d.id}`} className="block">
               <Button size="lg" variant="outline" fullWidth className="min-h-12 text-base">
                 <IndianRupee className="h-5 w-5" />
-                <span>Payments &amp; Balance</span>
+                <span>
+                  {d.deliveryStatus === "COMPLETED"
+                    ? "Credit Payments & Balance"
+                    : "Payments & Balance"}
+                </span>
               </Button>
             </Link>
           )}

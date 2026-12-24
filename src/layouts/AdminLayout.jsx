@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  RotateCcw,
   Settings,
   ShieldCheck,
   Store,
@@ -42,31 +43,45 @@ const ADMIN_NAV_ITEMS = [
     to: ROUTES.ADMIN_PAYMENTS,
     icon: CheckSquare,
   },
+  {
+    label: "Returns & Closure",
+    to: ROUTES.ADMIN_RETURNS,
+    icon: RotateCcw,
+  },
   { label: "Reports", to: ROUTES.ADMIN_REPORTS, icon: FileBarChart2 },
   { label: "Notifications", to: ROUTES.ADMIN_NOTIFICATIONS, icon: Bell },
   { label: "Audit Logs", to: ROUTES.ADMIN_AUDIT_LOGS, icon: ShieldCheck },
-  { label: "Settings", to: ROUTES.ADMIN_SETTINGS, icon: Settings },
+  { label: "Users & Access", to: ROUTES.ADMIN_SETTINGS, icon: Settings },
   { label: "Profile", to: ROUTES.ADMIN_PROFILE, icon: User },
 ];
 
 function SidebarContent({ onNavigate, onLogout, loggingOut, unreadCount }) {
   return (
     <div className="flex h-full flex-col bg-surface">
-      <div className="flex h-14 items-center gap-2.5 border-b border-line px-4">
-        <span className="flex h-8 w-8 items-center justify-center rounded border border-line-strong bg-surface-subtle text-xs font-bold text-ink-primary">
+      <div className="flex h-16 items-center gap-2.5 border-b border-line px-4">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-xs font-bold text-brand-primary-fg">
           GVE
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-ink-primary">
             Green Valley Eggs
           </p>
-          <p className="truncate text-xs text-ink-secondary">Admin Portal</p>
+          <p className="truncate text-[11px] font-medium text-brand-primary">
+            Farm to Shop Distribution
+          </p>
+        </div>
+      </div>
+
+      <div className="px-3 pt-3 pb-1">
+        <div className="flex items-center gap-2 rounded-md bg-brand-accent px-3 py-2 text-xs font-semibold text-brand-accent-fg shadow-xs">
+          <ShieldCheck className="h-4 w-4 shrink-0" />
+          <span>Admin Portal</span>
         </div>
       </div>
 
       <nav
         aria-label="Admin navigation"
-        className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3"
+        className="flex-1 space-y-1 overflow-y-auto px-3 py-2"
       >
         {ADMIN_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -81,7 +96,7 @@ function SidebarContent({ onNavigate, onLogout, loggingOut, unreadCount }) {
                 cn(
                   "flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-brand-primary text-brand-primary-fg"
+                    ? "bg-brand-primary text-brand-primary-fg shadow-xs"
                     : "text-ink-secondary hover:bg-surface-muted hover:text-ink-primary"
                 )
               }
@@ -91,7 +106,7 @@ function SidebarContent({ onNavigate, onLogout, loggingOut, unreadCount }) {
                 <span className="truncate">{item.label}</span>
               </span>
               {showBadge && (
-                <span className="rounded border border-line-strong bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-ink-primary tabular-nums">
+                <span className="rounded-full bg-brand-accent px-1.5 py-0.5 text-[11px] font-semibold text-brand-accent-fg tabular-nums">
                   {unreadCount}
                 </span>
               )}
@@ -105,7 +120,7 @@ function SidebarContent({ onNavigate, onLogout, loggingOut, unreadCount }) {
           type="button"
           onClick={onLogout}
           disabled={loggingOut}
-          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink-primary disabled:opacity-50 cursor-pointer"
+          className="flex w-full items-center gap-2.5 rounded-md border border-status-error-border bg-status-error-bg px-3 py-2 text-sm font-medium text-status-error transition-colors hover:brightness-95 disabled:opacity-50 cursor-pointer"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           <span>{loggingOut ? "Signing out..." : "Logout"}</span>
@@ -218,9 +233,17 @@ export function AdminLayout() {
 
           <div className="flex items-center gap-3 text-xs text-ink-secondary">
             {user && (
-              <span className="hidden sm:inline font-medium text-ink-primary">
-                {user.fullName} ({user.role})
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-brand-accent-subtle text-[11px] font-bold text-status-warning">
+                  {(user.fullName || "A").slice(0, 1).toUpperCase()}
+                </span>
+                <span className="hidden sm:inline font-medium text-ink-primary">
+                  {user.fullName}
+                </span>
+                <span className="hidden sm:inline rounded-md border border-line bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                  Admin
+                </span>
+              </div>
             )}
           </div>
         </header>

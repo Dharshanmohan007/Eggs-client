@@ -8,9 +8,13 @@
   --color-brand-primary: var(--gv-color-primary);
   --color-brand-primary-hover: var(--gv-color-primary-hover);
   --color-brand-primary-fg: var(--gv-color-primary-foreground);
+  --color-brand-primary-subtle: var(--gv-color-primary-subtle);
   --color-brand-secondary: var(--gv-color-secondary);
+  --color-brand-secondary-hover: var(--gv-color-secondary-hover);
   --color-brand-secondary-fg: var(--gv-color-secondary-foreground);
   --color-brand-accent: var(--gv-color-accent);
+  --color-brand-accent-hover: var(--gv-color-accent-hover);
+  --color-brand-accent-fg: var(--gv-color-accent-foreground);
   --color-brand-accent-subtle: var(--gv-color-accent-subtle);
 
   --color-app-bg: var(--gv-color-bg);

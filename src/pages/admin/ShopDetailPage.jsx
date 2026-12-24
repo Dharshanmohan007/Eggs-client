@@ -20,6 +20,8 @@ import {
 import { ROUTES } from "../../constants/routes.js";
 import { shopService } from "../../services/shopService.js";
 import { extractFieldErrors } from "../../utils/authHelpers.js";
+import { ShopkeeperAccessCard } from "../../components/admin/ShopkeeperAccessCard.jsx";
+import { ShopDeliveryHistoryCard } from "../../components/admin/ShopDeliveryHistoryCard.jsx";
 
 const toFormValues = (shop) => ({
   shopName: shop.shopName || "",
@@ -408,18 +410,9 @@ export function ShopDetailPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Shop Delivery History</CardTitle>
-                  <CardDescription>Phase 4 integration</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-ink-secondary">
-                    Delivery history for this shop will appear once delivery
-                    orders are implemented in Phase 4.
-                  </p>
-                </CardContent>
-              </Card>
+              <ShopkeeperAccessCard shop={state.shop} onUpdated={loadShop} />
+
+              <ShopDeliveryHistoryCard shopId={id} />
             </div>
           </div>
 

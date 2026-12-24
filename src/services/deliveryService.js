@@ -286,4 +286,93 @@ export const deliveryService = {
     );
     return response.data?.data || null;
   },
+
+  async listWarehouseReturns(params = {}) {
+    const response = await apiClient.get("/deliveries/returns", {
+      params: compactParams(params),
+    });
+    return {
+      returns: response.data?.data || [],
+      pagination: response.data?.meta?.pagination || {
+        page: 1,
+        limit: 20,
+        totalItems: 0,
+        totalPages: 1,
+      },
+    };
+  },
+
+  async getDeliveryReturnOverview(deliveryId) {
+    const response = await apiClient.get(`/deliveries/${deliveryId}/return`);
+    return response.data?.data || null;
+  },
+
+  async submitWarehouseReturn(deliveryId, payload, idempotencyKey = null) {
+    const config = idempotencyKey
+      ? { headers: { "Idempotency-Key": idempotencyKey } }
+      : undefined;
+    const response = await apiClient.post(
+      `/deliveries/${deliveryId}/return`,
+      payload,
+      config
+    );
+    return response.data?.data || null;
+  },
+
+  async resubmitWarehouseReturn(deliveryId, payload, idempotencyKey = null) {
+    const config = idempotencyKey
+      ? { headers: { "Idempotency-Key": idempotencyKey } }
+      : undefined;
+    const response = await apiClient.post(
+      `/deliveries/${deliveryId}/return/resubmit`,
+      payload,
+      config
+    );
+    return response.data?.data || null;
+  },
+
+  async returnWarehouseForCorrection(
+    deliveryId,
+    reason,
+    idempotencyKey = null
+  ) {
+    const config = idempotencyKey
+      ? { headers: { "Idempotency-Key": idempotencyKey } }
+      : undefined;
+    const response = await apiClient.post(
+      `/deliveries/${deliveryId}/return/return-for-correction`,
+      { reason },
+      config
+    );
+    return response.data?.data || null;
+  },
+
+  async inspectWarehouseReturn(deliveryId, payload, idempotencyKey = null) {
+    const config = idempotencyKey
+      ? { headers: { "Idempotency-Key": idempotencyKey } }
+      : undefined;
+    const response = await apiClient.post(
+      `/deliveries/${deliveryId}/return/inspect`,
+      payload,
+      config
+    );
+    return response.data?.data || null;
+  },
+
+  async closeDelivery(deliveryId, payload = {}, idempotencyKey = null) {
+    const config = idempotencyKey
+      ? { headers: { "Idempotency-Key": idempotencyKey } }
+      : undefined;
+    const response = await apiClient.post(
+      `/deliveries/${deliveryId}/close`,
+      payload,
+      config
+    );
+    return response.data?.data || null;
+  },
+
+  async getProfile() {
+    const response = await apiClient.get("/delivery/profile");
+    return response.data?.data?.user || null;
+  },
 };

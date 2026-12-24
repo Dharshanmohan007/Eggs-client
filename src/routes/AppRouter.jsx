@@ -1,11 +1,12 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { PhasePendingView } from "../components/common/PhasePendingView.jsx";
 import { ROUTES } from "../constants/routes.js";
 import { AdminLayout } from "../layouts/AdminLayout.jsx";
 import { AuthLayout } from "../layouts/AuthLayout.jsx";
 import { DeliveryLayout } from "../layouts/DeliveryLayout.jsx";
+import { ShopkeeperLayout } from "../layouts/ShopkeeperLayout.jsx";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage.jsx";
 import { AdminProfilePage } from "../pages/admin/AdminProfilePage.jsx";
+import { AdminReportsPage } from "../pages/admin/AdminReportsPage.jsx";
 import { AdminSettingsPage } from "../pages/admin/AdminSettingsPage.jsx";
 import { AuditLogsPage } from "../pages/admin/AuditLogsPage.jsx";
 import { DeliveriesListPage } from "../pages/admin/DeliveriesListPage.jsx";
@@ -21,20 +22,25 @@ import { ReconciliationsListPage } from "../pages/admin/ReconciliationsListPage.
 import { ShopCreatePage } from "../pages/admin/ShopCreatePage.jsx";
 import { ShopDetailPage } from "../pages/admin/ShopDetailPage.jsx";
 import { ShopsListPage } from "../pages/admin/ShopsListPage.jsx";
+import { WarehouseReturnsListPage } from "../pages/admin/WarehouseReturnsListPage.jsx";
 import { DeliveryActivePage } from "../pages/delivery/DeliveryActivePage.jsx";
 import { DeliveryAssignmentsPage } from "../pages/delivery/DeliveryAssignmentsPage.jsx";
 import { DeliveryDashboardPage } from "../pages/delivery/DeliveryDashboardPage.jsx";
+import { DeliveryHistoryPage } from "../pages/delivery/DeliveryHistoryPage.jsx";
 import { DeliveryOrderDetailPage } from "../pages/delivery/DeliveryOrderDetailPage.jsx";
 import { DeliveryPaymentPage } from "../pages/delivery/DeliveryPaymentPage.jsx";
 import { DeliveryReconciliationPage } from "../pages/delivery/DeliveryReconciliationPage.jsx";
-import { AdminSignupPage } from "../pages/auth/AdminSignupPage.jsx";
-import { DeliverySignupPage } from "../pages/auth/DeliverySignupPage.jsx";
+import { DeliveryReturnPage } from "../pages/delivery/DeliveryReturnPage.jsx";
+import { DeliveryProfilePage } from "../pages/delivery/DeliveryProfilePage.jsx";
+import { ShopkeeperDashboardPage } from "../pages/shop/ShopkeeperDashboardPage.jsx";
+import { ShopkeeperProfilePage } from "../pages/shop/ShopkeeperProfilePage.jsx";
+import { ActivateAccountPage } from "../pages/auth/ActivateAccountPage.jsx";
+import { AdminRegisterPage } from "../pages/auth/AdminRegisterPage.jsx";
 import { ForcePasswordChangePage } from "../pages/auth/ForcePasswordChangePage.jsx";
 import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage.jsx";
 import { LoginPage } from "../pages/auth/LoginPage.jsx";
 import { PendingApprovalPage } from "../pages/auth/PendingApprovalPage.jsx";
 import { ResetPasswordPage } from "../pages/auth/ResetPasswordPage.jsx";
-import { SignupChoicePage } from "../pages/auth/SignupChoicePage.jsx";
 import { NotFoundPage } from "../pages/NotFoundPage.jsx";
 import { ADMIN_ROLES, ROLES } from "../utils/authHelpers.js";
 import { ProtectedRoute, PublicOnlyRoute } from "./RouteGuards.jsx";
@@ -49,10 +55,13 @@ export function AppRouter() {
         <Route element={<PublicOnlyRoute />}>
           <Route element={<AuthLayout />}>
             <Route path={ROUTES.LOGIN} element={<LoginPage />} />
-            <Route path={ROUTES.SIGNUP} element={<SignupChoicePage />} />
             <Route
-              path={ROUTES.SIGNUP_DELIVERY}
-              element={<DeliverySignupPage />}
+              path={ROUTES.SIGNUP}
+              element={<Navigate to={ROUTES.SIGNUP_ADMIN} replace />}
+            />
+            <Route
+              path={ROUTES.SIGNUP_ADMIN}
+              element={<AdminRegisterPage />}
             />
             <Route
               path={ROUTES.PENDING_APPROVAL}
@@ -69,9 +78,11 @@ export function AppRouter() {
           </Route>
         </Route>
 
-        {/* Admin signup handles both unauthenticated invite redemption and authenticated SUPER_ADMIN invitation issuance */}
         <Route element={<AuthLayout />}>
-          <Route path={ROUTES.SIGNUP_ADMIN} element={<AdminSignupPage />} />
+          <Route
+            path={ROUTES.ACTIVATE_ACCOUNT}
+            element={<ActivateAccountPage />}
+          />
         </Route>
 
         {/* Authenticated password change route (required for seeded first-login accounts) */}
@@ -146,14 +157,12 @@ export function AppRouter() {
               element={<PaymentVerificationPage />}
             />
             <Route
+              path={ROUTES.ADMIN_RETURNS}
+              element={<WarehouseReturnsListPage />}
+            />
+            <Route
               path={ROUTES.ADMIN_REPORTS}
-              element={
-                <PhasePendingView
-                  title="Operational Reports"
-                  description="Delivery, inventory movement, personnel, and payment reports"
-                  phaseLabel="Phase 8"
-                />
-              }
+              element={<AdminReportsPage />}
             />
             <Route
               path={ROUTES.ADMIN_NOTIFICATIONS}
@@ -204,14 +213,12 @@ export function AppRouter() {
               element={<DeliveryPaymentPage />}
             />
             <Route
+              path={ROUTES.DELIVERY_RETURN}
+              element={<DeliveryReturnPage />}
+            />
+            <Route
               path={ROUTES.DELIVERY_HISTORY}
-              element={
-                <PhasePendingView
-                  title="Delivery History"
-                  description="Completed and closed delivery records"
-                  phaseLabel="Phase 5"
-                />
-              }
+              element={<DeliveryHistoryPage />}
             />
             <Route
               path={ROUTES.DELIVERY_NOTIFICATIONS}
@@ -219,13 +226,20 @@ export function AppRouter() {
             />
             <Route
               path={ROUTES.DELIVERY_PROFILE}
-              element={
-                <PhasePendingView
-                  title="Driver Profile"
-                  description="Profile summary, availability state, and password update"
-                  phaseLabel="Phase 5"
-                />
-              }
+              element={<DeliveryProfilePage />}
+            />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={[ROLES.SHOPKEEPER]} />}>
+          <Route element={<ShopkeeperLayout />}>
+            <Route
+              path={ROUTES.SHOP_DASHBOARD}
+              element={<ShopkeeperDashboardPage />}
+            />
+            <Route
+              path={ROUTES.SHOP_PROFILE}
+              element={<ShopkeeperProfilePage />}
             />
           </Route>
         </Route>

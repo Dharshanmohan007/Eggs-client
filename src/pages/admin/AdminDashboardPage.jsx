@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
+  BarChart3,
   Bell,
   Boxes,
   RefreshCw,
@@ -34,7 +35,14 @@ const formatDateTime = (value) => {
   return new Date(value).toLocaleString();
 };
 
-function MetricCard({ title, value, subtitle, icon: Icon, to }) {
+const METRIC_ACCENTS = {
+  green: "bg-status-success-bg text-status-success border-status-success-border",
+  orange: "bg-brand-accent-subtle text-brand-accent border-status-warning-border",
+  purple: "bg-status-info-bg text-status-info border-status-info-border",
+  amber: "bg-status-warning-bg text-status-warning border-status-warning-border",
+};
+
+function MetricCard({ title, value, subtitle, icon: Icon, to, tone = "green" }) {
   return (
     <Card>
       <CardContent className="flex items-start justify-between gap-4 py-4">
@@ -49,13 +57,17 @@ function MetricCard({ title, value, subtitle, icon: Icon, to }) {
           {to && (
             <Link
               to={to}
-              className="mt-1 inline-block text-xs font-medium text-ink-primary underline-offset-2 hover:underline"
+              className="mt-1 inline-block text-xs font-semibold text-brand-primary underline-offset-2 hover:underline"
             >
               View details
             </Link>
           )}
         </div>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-subtle text-ink-primary">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
+            METRIC_ACCENTS[tone] || METRIC_ACCENTS.green
+          }`}
+        >
           <Icon className="h-4 w-4" />
         </div>
       </CardContent>
@@ -140,15 +152,23 @@ export function AdminDashboardPage() {
         title="Admin Dashboard"
         description="Live operational metrics across warehouse stock, shops, personnel, and administrative activity."
         actions={
-          <Button
-            size="sm"
-            variant="outline"
-            loading={state.loading}
-            onClick={loadMetrics}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to={ROUTES.ADMIN_REPORTS}>
+              <Button size="sm" variant="primary">
+                <BarChart3 className="h-3.5 w-3.5" />
+                <span>Reports &amp; Analytics</span>
+              </Button>
+            </Link>
+            <Button
+              size="sm"
+              variant="outline"
+              loading={state.loading}
+              onClick={loadMetrics}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+          </div>
         }
       />
 
@@ -184,6 +204,7 @@ export function AdminDashboardPage() {
               value={formatNumber(data.inventory.totalBaseEggs)}
               subtitle={`${formatNumber(data.inventory.availableBaseEggs)} available across ${data.inventory.productCount} products`}
               icon={Boxes}
+              tone="orange"
               to={ROUTES.ADMIN_INVENTORY}
             />
             <MetricCard
@@ -191,6 +212,7 @@ export function AdminDashboardPage() {
               value={formatNumber(data.shops.total)}
               subtitle={`${formatNumber(data.shops.active)} active · ${formatNumber(data.shops.inactive)} inactive`}
               icon={Store}
+              tone="green"
               to={ROUTES.ADMIN_SHOPS}
             />
             <MetricCard
@@ -198,6 +220,7 @@ export function AdminDashboardPage() {
               value={formatNumber(data.deliveryPersonnel.active)}
               subtitle={`${formatNumber(data.deliveryPersonnel.available)} available · ${formatNumber(data.deliveryPersonnel.total)} total`}
               icon={Users}
+              tone="purple"
               to={ROUTES.ADMIN_DELIVERY_PERSONNEL}
             />
             <MetricCard
@@ -205,6 +228,7 @@ export function AdminDashboardPage() {
               value={formatNumber(data.deliveryPersonnel.pendingApproval)}
               subtitle={`${formatNumber(data.notifications.unreadCount)} unread notifications`}
               icon={Bell}
+              tone="amber"
               to={ROUTES.ADMIN_DELIVERY_PERSONNEL_PENDING}
             />
           </div>

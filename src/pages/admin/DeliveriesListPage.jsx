@@ -25,6 +25,7 @@ import {
   getDeliveryStatusTone,
   getReconciliationStatusTone,
   getReservationStatusTone,
+  getReturnStatusTone,
 } from "../../utils/deliveryStatus.js";
 
 export function DeliveriesListPage() {
@@ -200,15 +201,31 @@ export function DeliveriesListPage() {
             {row.reservationStatus}
           </Badge>
           {(row.deliveryStatus === "REACHED_SHOP" ||
-            row.deliveryStatus === "RECONCILED") && (
+            row.deliveryStatus === "RECONCILED" ||
+            row.deliveryStatus === "COMPLETED") && (
             <Badge tone={getReconciliationStatusTone(row.reconciliationStatus)}>
               REC: {row.reconciliationStatus}
             </Badge>
           )}
-          {row.deliveryStatus === "RECONCILED" && row.paymentStatus && (
-            <Badge tone={getDeliveryPaymentStatusTone(row.paymentStatus)}>
-              PAY: {row.paymentStatus}
-            </Badge>
+          {(row.deliveryStatus === "RECONCILED" ||
+            row.deliveryStatus === "COMPLETED") &&
+            row.paymentStatus && (
+              <Badge tone={getDeliveryPaymentStatusTone(row.paymentStatus)}>
+                PAY: {row.paymentStatus}
+              </Badge>
+            )}
+          {(row.deliveryStatus === "RECONCILED" ||
+            row.deliveryStatus === "COMPLETED") &&
+            row.returnStatus && (
+              <Badge tone={getReturnStatusTone(row.returnStatus)}>
+                RET: {row.returnStatus}
+              </Badge>
+            )}
+          {row.creditClosure?.authorized && (
+            <Badge tone="warning">Credit</Badge>
+          )}
+          {row.legacyUnpricedClosure?.authorized && (
+            <Badge tone="warning">Legacy Exception</Badge>
           )}
         </div>
       ),

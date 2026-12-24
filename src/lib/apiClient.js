@@ -8,7 +8,6 @@ const AUTH_NO_REFRESH_PATHS = [
   "/auth/refresh",
   "/auth/logout",
   "/auth/csrf",
-  "/auth/signup/delivery",
   "/auth/signup/admin",
   "/auth/forgot-password",
   "/auth/reset-password",
