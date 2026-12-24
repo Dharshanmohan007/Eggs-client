@@ -1,7 +1,23 @@
 import axios from "axios";
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+/**
+ * Normalizes a configured backend URL so requests always target the `/api` mount path without double slashes.
+ */
+export const normalizeApiBaseUrl = (value) => {
+  const trimmed = String(value || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  if (!trimmed) {
+    return "http://localhost:5000/api";
+  }
+
+  return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
+};
+
+export const API_BASE_URL = normalizeApiBaseUrl(
+  import.meta.env.VITE_API_BASE_URL
+);
 
 const AUTH_NO_REFRESH_PATHS = [
   "/auth/login",
