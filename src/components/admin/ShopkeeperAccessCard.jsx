@@ -114,7 +114,7 @@ export function ShopkeeperAccessCard({ shop, onUpdated }) {
       });
       await onUpdated?.();
     } catch (error) {
-      setProvisionFieldErrors(extractFieldErrors(error));
+      setProvisionFieldErrors(extractFieldErrors(error?.details));
       setProvisionError(
         error.message || "Unable to provision shopkeeper account"
       );
@@ -183,7 +183,7 @@ export function ShopkeeperAccessCard({ shop, onUpdated }) {
       });
       await onUpdated?.();
     } catch (error) {
-      setUnlinkFieldErrors(extractFieldErrors(error));
+      setUnlinkFieldErrors(extractFieldErrors(error?.details));
       setUnlinkError(error.message || "Unable to unlink shopkeeper account");
     } finally {
       setUnlinking(false);

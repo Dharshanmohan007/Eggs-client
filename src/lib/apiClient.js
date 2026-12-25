@@ -152,7 +152,8 @@ apiClient.interceptors.response.use(
     }
     if (
       String(response?.config?.url || "").includes("/auth/logout") ||
-      String(response?.config?.url || "").includes("/auth/reset-password")
+      String(response?.config?.url || "").includes("/auth/reset-password") ||
+      String(response?.config?.url || "").includes("/auth/activate-account")
     ) {
       csrfTokenMemory = null;
     }

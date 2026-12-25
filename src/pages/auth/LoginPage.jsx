@@ -104,7 +104,8 @@ export function LoginPage() {
         <CardHeader>
           <CardTitle>Sign In</CardTitle>
           <CardDescription>
-            Sign in with your administrator or delivery personnel account.
+            Sign in with your administrator, delivery personnel, or shopkeeper
+            account.
           </CardDescription>
         </CardHeader>
 
@@ -197,7 +198,8 @@ export function LoginPage() {
               </Link>
             </div>
             <p className="text-[11px] text-ink-muted">
-              Delivery partner? Sign in above using the credentials created by your administrator.
+              Delivery personnel sign in with administrator-created credentials;
+              shopkeepers sign in after activating their one-time setup link.
             </p>
           </CardFooter>
         </form>

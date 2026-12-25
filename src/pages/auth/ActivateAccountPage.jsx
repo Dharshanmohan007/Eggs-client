@@ -13,6 +13,7 @@ import {
   Input,
 } from "../../components/ui/index.js";
 import { ROUTES } from "../../constants/routes.js";
+import { useAuth } from "../../hooks/useAuth.js";
 import { authService } from "../../services/authService.js";
 import {
   extractFieldErrors,
@@ -21,6 +22,7 @@ import {
 
 export function ActivateAccountPage() {
   const [searchParams] = useSearchParams();
+  const { setUser } = useAuth();
   const tokenFromUrl = searchParams.get("token") || "";
 
   const [form, setForm] = useState({
@@ -74,6 +76,7 @@ export function ActivateAccountPage() {
         password: form.password,
         confirmPassword: form.confirmPassword,
       });
+      setUser(null);
       setSuccessMessage(message);
       setForm({ token: "", password: "", confirmPassword: "" });
     } catch (error) {

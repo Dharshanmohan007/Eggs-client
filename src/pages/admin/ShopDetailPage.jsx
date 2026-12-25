@@ -237,8 +237,8 @@ export function ShopDetailPage() {
 
       {shop && form && (
         <>
-          <div className="grid gap-5 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
+          <div className="grid min-w-0 gap-5 lg:grid-cols-3">
+            <Card className="min-w-0 lg:col-span-2">
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <div>
                   <CardTitle>Edit Shop Profile</CardTitle>
@@ -376,7 +376,7 @@ export function ShopDetailPage() {
               </form>
             </Card>
 
-            <div className="space-y-5">
+            <div className="min-w-0 space-y-5">
               <Card>
                 <CardHeader>
                   <CardTitle>Location & Maps</CardTitle>

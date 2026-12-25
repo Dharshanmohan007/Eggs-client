@@ -18,6 +18,13 @@ import { ROUTES } from "../../constants/routes.js";
 import { shopkeeperService } from "../../services/shopkeeperService.js";
 import { formatIstDateTime } from "../../utils/deliveryStatus.js";
 
+const ACCOUNT_STATUS_TONES = {
+  ACTIVE: "success",
+  PENDING_APPROVAL: "warning",
+  SUSPENDED: "error",
+  REJECTED: "neutral",
+};
+
 export function ShopkeeperProfilePage() {
   const [state, setState] = useState({
     loading: true,
@@ -97,7 +104,11 @@ export function ShopkeeperProfilePage() {
               <div>
                 <p className="text-xs text-ink-secondary">Account Status</p>
                 <div className="mt-1">
-                  <Badge tone="success">{user.accountStatus}</Badge>
+                  <Badge
+                    tone={ACCOUNT_STATUS_TONES[user.accountStatus] || "neutral"}
+                  >
+                    {user.accountStatus}
+                  </Badge>
                 </div>
               </div>
               <div>
